@@ -1,0 +1,582 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>IDLE BUILD - Property Flow</title>
+    <style>
+        /* --- General Styles and Variables --- */
+        :root {
+            --color-white: #FFFFFF;
+            --color-gold: #FFD700;
+            --color-blue-dark: #1E3A8A; /* Deep Blue */
+            --color-blue-light: #3B82F6; /* Bright Blue */
+            --color-pink: #EC4899; /* Admin Box */
+            --color-yellow: #FACC15; /* Buttons/Highlights */
+            --color-violet: #6D28D9; /* Page 2/3 Violet */
+            --color-green-mild: #4ADE80; /* Page 2/3 Mild Green */
+            --color-red: #EF4444; /* Page 4 Red */
+            --font-main: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            --page-bg-dark: #0d2151; /* Dark background for Page 2 & 3 */
+        }
+
+        body {
+            font-family: var(--font-main);
+            margin: 0;
+            padding: 0;
+            color: var(--color-blue-dark);
+            transition: background-image 0.5s ease-in-out, background-color 0.5s ease-in-out;
+            min-height: 100vh;
+            background-size: cover;
+            background-position: center;
+        }
+
+        /* --- Custom Header --- */
+        .app-header {
+            background-color: var(--color-violet);
+            color: var(--color-white);
+            padding: 15px 30px;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.5);
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+        }
+
+        .header-title {
+            font-size: 2.5em;
+            font-weight: bold;
+            margin: 0;
+            text-shadow: 0 0 10px var(--color-white);
+            animation: twinkle 5s infinite alternate ease-in-out;
+        }
+
+        @keyframes twinkle {
+            0% { opacity: 0.8; text-shadow: 0 0 5px var(--color-white); }
+            50% { opacity: 1.0; text-shadow: 0 0 20px var(--color-gold), 0 0 30px var(--color-white); }
+            100% { opacity: 0.8; text-shadow: 0 0 5px var(--color-white); }
+        }
+        /* --- END Custom Header --- */
+
+        .page {
+            display: none; /* Hidden by default, shown by JavaScript */
+            padding: 20px; 
+            min-height: calc(100vh - 80px); /* Adjust height for header */
+            box-sizing: border-box;
+            background-repeat: no-repeat;
+            background-attachment: fixed;
+        }
+
+        /* --- Custom Backgrounds (Tech Style) --- */
+        .page-tech-bg {
+            background-color: var(--page-bg-dark); /* Dark blue/Tech look */
+            background-image: linear-gradient(0deg, rgba(255, 255, 255, 0.05), rgba(255, 255, 255, 0.05)),
+                              repeating-linear-gradient(90deg, rgba(255, 255, 255, 0.03), rgba(255, 255, 255, 0.03) 1px, transparent 1px, transparent 5px);
+            background-size: cover;
+            background-position: center;
+            color: var(--color-white);
+        }
+       
+        .page-2 { background-color: var(--page-bg-dark); }
+        .page-3 { background-color: var(--page-bg-dark); }
+
+        /* --- Component Styles --- */
+       
+        .main-title {
+            color: var(--color-white);
+            font-size: 2em;
+            text-align: center;
+            margin-bottom: 40px;
+            text-shadow: 0 0 10px var(--color-gold);
+            letter-spacing: 1px;
+        }
+
+        /* General Button Style */
+        .btn {
+            padding: 10px 20px;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-weight: bold;
+            transition: transform 0.2s, box-shadow 0.2s;
+            margin: 5px;
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.3);
+        }
+       
+        /* Submit/Purchase Button (Yellow) */
+        .btn-yellow {
+            background-color: var(--color-yellow);
+            color: var(--color-blue-dark);
+            margin-top: 20px;
+        }
+
+        /* Filter/Option Buttons (Page 2) */
+        .filter-options {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+        .filter-options .btn {
+            background-color: var(--color-blue-light);
+            color: var(--color-white);
+            font-size: 1.1em;
+            border: 2px solid var(--color-gold);
+        }
+
+        /* Property Grid (Page 2) */
+        .property-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr); /* 4 in a row */
+            gap: 20px;
+            max-width: 1400px; 
+            margin: 0 auto;
+        }
+
+        @media (max-width: 1200px) {
+            .property-grid {
+                grid-template-columns: repeat(3, 1fr); /* 3 in a row for smaller screens */
+            }
+        }
+        @media (max-width: 768px) {
+            .property-grid {
+                grid-template-columns: repeat(2, 1fr); /* 2 in a row for tablets */
+            }
+        }
+
+        .property-card {
+            background-color: rgba(255, 255, 255, 0.9);
+            border-radius: 8px;
+            overflow: hidden;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.3);
+            cursor: pointer;
+            transition: transform 0.3s;
+        }
+
+        .property-card:hover {
+            transform: scale(1.02);
+            box-shadow: 0 8px 25px rgba(255, 255, 255, 0.3);
+        }
+
+        .property-card img {
+            width: 100%;
+            height: 180px; 
+            object-fit: cover;
+        }
+
+        .property-info {
+            padding: 10px 15px;
+            color: var(--color-blue-dark);
+        }
+       
+        .property-info h4 {
+            margin-top: 0;
+            color: var(--color-violet);
+        }
+       
+        .property-info p {
+            margin: 3px 0;
+            font-size: 0.9em;
+        }
+       
+        .property-info .price {
+            font-weight: bold;
+            color: var(--color-red);
+            font-size: 1.1em;
+        }
+
+        /* --- Page 3: Enhanced Property Details Styles (IMPRESSIVE LOOK) --- */
+
+        .details-container {
+            max-width: 900px;
+            margin: 0 auto;
+            background-color: #F8F9FA; /* Slightly metallic off-white background */
+            border: 3px solid var(--color-gold); /* Prominent Gold Border */
+            padding: 30px; /* Increased padding */
+            border-radius: 12px; /* Smoother rounding */
+            box-shadow: 0 0 30px rgba(255, 215, 0, 0.4); /* Gold glow shadow */
+            color: var(--page-bg-dark); /* Dark blue text */
+        }
+       
+        /* Main Layout for Content */
+        .details-content {
+            display: flex;
+            gap: 30px;
+            margin-top: 20px;
+            align-items: flex-start;
+        }
+
+        .details-photo {
+            flex-basis: 40%; /* Photo takes a defined space */
+            min-width: 40%;
+            border-radius: 15px;
+            overflow: hidden;
+            box-shadow: 0 10px 20px rgba(0, 0, 0, 0.4);
+            transition: transform 0.3s ease;
+        }
+
+        .details-photo:hover {
+            transform: scale(1.02);
+        }
+
+        .details-photo img {
+            width: 100%;
+            height: auto;
+            max-height: 350px;
+            object-fit: cover;
+            display: block;
+            border-radius: 15px; /* Curved edges for photo */
+        }
+        
+        .details-text {
+            flex-basis: 60%; /* Text information takes remaining space */
+            flex-grow: 1;
+        }
+
+        /* Individual boxed sections - "Box Everything" */
+        .info-box, .owner-box {
+            padding: 20px;
+            margin-bottom: 25px;
+            border-radius: 10px;
+            background-color: var(--color-white);
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.15);
+            border: 1px solid #E5E7EB; /* Light border */
+        }
+        
+        .owner-box {
+            background-color: #E6F3FF; /* Light blue accent for verification */
+            border-left: 5px solid var(--color-blue-light);
+        }
+
+        .owner-box h3, .info-box h3 {
+            color: var(--color-violet);
+            border-bottom: 2px solid var(--color-gold);
+            padding-bottom: 5px;
+            margin-top: 0;
+        }
+
+        .price-display {
+            font-size: 1.6em;
+            font-weight: bold;
+            color: var(--color-red);
+            text-align: center;
+            margin-top: 15px;
+            padding: 10px;
+            border: 2px dashed var(--color-red);
+            border-radius: 8px;
+        }
+        
+        .map-link {
+            text-align: center;
+            margin-top: 15px;
+            font-size: 1.1em;
+        }
+
+        .back-btn {
+            background-color: var(--color-blue-light);
+            color: var(--color-white);
+            margin-top: 20px;
+        }
+       
+        /* Responsive adjustment for Page 3 */
+        @media (max-width: 768px) {
+            .details-content {
+                flex-direction: column;
+                gap: 20px;
+            }
+            .details-photo {
+                min-width: 100%;
+                flex-basis: auto;
+            }
+        }
+        /* --- END Enhanced Page 3 Styles --- */
+       
+    </style>
+</head>
+<body>
+
+    <div class="app-header">
+        <h1 class="header-title">IDLE BUILD</h1>
+    </div>
+
+    <div id="app-container">
+       
+        <div id="page-2" class="page page-tech-bg page-2">
+            <h1 class="main-title">Property Listings</h1>
+            <div class="filter-options">
+                <button class="btn" onclick="filterProperties('All')">All Listings (40)</button>
+                <button class="btn" onclick="filterProperties('House')">House Option (20)</button>
+                <button class="btn" onclick="filterProperties('Land')">Land Option (20)</button>
+                <button class="btn" onclick="sortProperties('lowToHigh')">Price: Low to High</button>
+                <button class="btn" onclick="sortProperties('highToLow')">Price: High to Low</button>
+            </div>
+           
+            <div id="property-list" class="property-grid">
+            </div>
+           
+            <div style="text-align: center;">
+                <button class="btn back-btn" onclick="showMessageBox('Demo Feature','This button is currently for demonstration. Please refresh the page to return to the initial Registration page.')">Back to Start</button>
+            </div>
+        </div>
+
+        <div id="page-3" class="page page-tech-bg page-3">
+            <h1 class="main-title" style="color:var(--color-white); text-shadow:0 0 10px var(--color-gold);">Property Details</h1>
+            <div id="property-details-view" class="details-container">
+                <!-- Content will be injected here by showDetails function -->
+            </div>
+            <div style="text-align: center; margin-top: 20px;">
+                 <button class="btn btn-yellow" 
+                onclick="window.location.href='https://www.bmw.in/en/index.html'">
+                  Purchase
+                </button>
+                <button class="btn back-btn" onclick="showPage(2)">Back to Listings</button>
+            </div>
+        </div>
+       
+    </div>
+    
+    <!-- Custom Modal for Alerts (replacing alert()) -->
+    <div id="custom-modal" style="display:none; position:fixed; top:0; left:0; width:100%; height:100%; background:rgba(0,0,0,0.7); z-index:1000; justify-content:center; align-items:center;">
+        <div style="background:white; padding:30px; border-radius:12px; max-width:400px; width:90%; box-shadow:0 5px 20px rgba(0,0,0,0.5); text-align:center; color: var(--color-blue-dark);">
+            <h3 id="modal-title" style="color:var(--color-violet); margin-top:0; font-size:1.5em;">Alert</h3>
+            <p id="modal-message"></p>
+            <button onclick="closeMessageBox()" class="btn" style="background-color: var(--color-blue-light); color: var(--color-white); margin-top: 15px;">Close</button>
+        </div>
+    </div>
+
+
+    <script>
+        // Custom Alert/Message Box functions
+        function showMessageBox(title, message) {
+            document.getElementById('modal-title').textContent = title;
+            document.getElementById('modal-message').textContent = message;
+            document.getElementById('custom-modal').style.display = 'flex';
+        }
+
+        function closeMessageBox() {
+            document.getElementById('custom-modal').style.display = 'none';
+        }
+        
+        // --- Image URLs (New Requirement) ---
+        const houseImages = [
+            "https://imagecdn.99acres.com//microsite/wp-content/blogs.dir/6161/files/2024/08/architectural-styles_contemporary-styles-pic-2_pinterest_YouTube.jpg?w=400&h=200&fit=crop",
+            "https://images.homify.com/v1520224068/p/photo/image/2462141/DSC00003.jpg?w=400&h=200&fit=crop",
+            "https://imagecdn.99acres.com//microsite/wp-content/blogs.dir/6161/files/2024/08/colour-schemes_blue-pic-1_pinterest_Venu-B.jpg?w=400&h=200&fit=crop",
+            "https://imagecdn.99acres.com//microsite/wp-content/blogs.dir/6161/files/2024/08/colour-schemes_white-pic-1_pinterest_Susanne-Lieberherr.jpg?w=400&h=200&fit=crop",
+            "https://images.unsplash.com/photo-1600585154340-be6161a56a0c?w=400&h=200&fit=crop",
+            "https://images.unsplash.com/photo-1600566753190-17f0baa2a6c3?w=400&h=200&fit=crop",
+            "https://imagecdn.99acres.com//microsite/wp-content/blogs.dir/6161/files/2024/08/Sustainable-Design-Features_green-roof-pic-2_pinterest_Homes-by-Kyaw.jpg?w=400&h=200&fit=crop",
+            "https://imagecdn.99acres.com//microsite/wp-content/blogs.dir/6161/files/2024/08/architectural-styles_rustic-modern-pic-2_pinterest_Atalanya.jpg?w=400&h=200&fit=crop",
+            "https://dyimg1.realestateindia.com/prop_images/3985495/1426894_1-350x350.jpg?w=400&h=200&fit=crop",
+            "https://images.unsplash.com/photo-1512917774080-9991f1c4c750?w=400&h=200&fit=crop",
+            "https://imagecdn.99acres.com//microsite/wp-content/blogs.dir/6161/files/2024/08/design-inspirations_Mid-century-modern-house-exterior-design_pinterest_fancyhouse-design.jpg?w=400&h=200&fit=crop",
+            "https://images.unsplash.com/photo-1564013799919-ab600027ffc6?w=400&h=200&fit=crop",
+            "https://imagecdn.99acres.com//microsite/wp-content/blogs.dir/6161/files/2024/08/colour-schemes_charcoal-grey-pic-1_pinterest_Youtube.jpg?w=400&h=200&fit=crop",
+            "https://imagecdn.99acres.com//microsite/wp-content/blogs.dir/6161/files/2024/08/colour-schemes_beige-pic-2_pinterest_Ombder.jpg?w=400&h=200&fit=crop",
+            "https://imagecdn.99acres.com//microsite/wp-content/blogs.dir/6161/files/2024/08/architectural-styles_industrial-style-pic-2_pinterest_Ivette-Vallejo.jpg?w=400&h=200&fit=crop",
+            "https://imagecdn.99acres.com//microsite/wp-content/blogs.dir/6161/files/2024/08/Sustainable-Design-Features_energy-efficient-windows-pic-1_pinterest_Ak-Production.jpg?w=400&h=200&fit=crop",
+            "https://imagecdn.99acres.com//microsite/wp-content/blogs.dir/6161/files/2024/08/Sustainable-Design-Features_solar-panels-pic-1_pinterest_Gold-Coast-Solar-Power-Solutions.jpg?w=400&h=200&fit=crop",
+            "https://imagecdn.99acres.com//microsite/wp-content/blogs.dir/6161/files/2024/08/design-inspirations_-Scandinavian-house-exterior-design-_pinterest_Andisondesign.jpg?w=400&h=200&fit=crop",
+            "https://images.unsplash.com/photo-1600596542815-ffad4c1539a9?w=400&h=200&fit=crop",
+            "https://imagecdn.99acres.com//microsite/wp-content/blogs.dir/6161/files/2024/08/design-inspirations_-Modern-architecture-house-exterior-design_pinterest_Modern-Vistas.jpg?w=400&h=200&fit=crop"
+        ];
+        const landImages = [
+            "https://2.imimg.com/data2/NB/TE/MY-4039135/land-for-building-projects-500x500.jpg?w=400&h=200&fit=crop",
+            "https://www.shutterstock.com/image-photo/empty-dry-cracked-swamp-reclamation-600nw-2490305529.jpg?w=400&h=200&fit=crop",
+            "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSYMtXApfjHIXm2gcoMAOrQizYIabB9m5djIw&s?w=400&h=200&fit=crop",
+            "https://slnventures.com/wp-content/uploads/2022/09/PHARMA-GREEN-CITY.jpg?w=400&h=200&fit=crop",
+            "https://90daysproperty.com/wp-content/uploads/2025/02/292668-90906663108.jpeg?w=400&h=200&fit=crop",
+            "https://imagecdn.99acres.com/media1/32275/10/645510173M-1757573206133.webp?w=400&h=200&fit=crop",
+            "https://dyimg2.realestateindia.com/prop_images/3863708/1388369_1-350x350.jpg?w=400&h=200&fit=crop",
+            "https://imagecdn.99acres.com/media1/28143/15/562875157M-1755319732957.webp?w=400&h=200&fit=crop",
+            "https://images.timesproperty.com/blog/5505/TP_iStock_1339084659_ss_1.jpg?w=400&h=200&fit=crop",
+            "https://assets.land.com/resizedimages/394/0/h/80/1-5319641255?w=400&h=200&fit=crop",
+            "https://knox-groups.com/assets/img/real-estate/img-4.jpg?w=400&h=200&fit=crop",
+            "https://www.roofandfloor.com/project/4933/salepageimages/Bhairav_Enclave_1.jpeg?w=400&h=200&fit=crop",
+            "https://imagecdn.99acres.com/media1/32672/11/653451549M-1758981542690.webp?w=400&h=200&fit=crop",
+            "https://resources.pamgolding.co.za/content/properties/202303/2058385/h/2058385_H_15.jpg?w=1000?w=400&h=200&fit=crop",
+            "https://imagecdn.99acres.com/media1/32817/4/656344075M-1759659597935.jpg?w=400&h=200&fit=crop",
+            "https://5.imimg.com/data5/SELLER/Default/2020/9/PK/CQ/NT/26396425/whatsapp-image-2020-08-02-at-9-41-57-am-500x500.jpg?w=400&h=200&fit=crop",
+            "https://images.herzindagi.info/her-zindagi-hindi/images/2025/05/30/article/image/is-it-good-to-have-empty-land-in-front-of-home-1748604855686.webp?w=400&h=200&fit=crop",
+            "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQ2GMUJR5T0H8Ljw6igznf1iGzPI7Uzen5W3HD-zzgCYIt4aCXzCCC7_fprFfbfdAIiCzY&usqp=CAU?w=400&h=200&fit=crop",
+            "https://housing-images.n7net.in/4f2250e8/a930011798bb45f164e2a72a9e4aca2d/v0/medium/g_square_artistic_enclave-karaieruppu-tirunelveli-g_square_housing.jpeg?w=400&h=200&fit=crop",
+            "https://imagecdn.99acres.com/media1/33423/6/668466309M-1762319547730.webp?w=400&h=200&fit=crop"
+        ];
+        // --- End Image URLs ---
+       
+        const southIndianCities = ["Chennai", "Bangalore", "Hyderabad", "Kochi", "Coimbatore", "Mysore", "Madurai", "Thiruvananthapuram"];
+        const humanNames = ["Ramesh Kumar", "Priya Sharma", "Sanjay Reddy", "Aisha Khan", "Vishal Menon", "Deepa Nambiar"];
+       
+        function generateRandomProperty(type, index) {
+            const city = southIndianCities[Math.floor(Math.random() * southIndianCities.length)];
+            const owner = humanNames[Math.floor(Math.random() * humanNames.length)];
+           
+            let price, areaValue, titleName, photoUrl, areaLabel;
+
+            if (type === 'Land') {
+                // Price: 30 Lakh to 1.3 Crore (3,000,000 to 13,000,000)
+                price = Math.floor(Math.random() * (13000000 - 3000000 + 1) + 3000000); 
+                // Area: 35 to 150 sq.ft
+                areaValue = Math.floor(Math.random() * (150 - 35 + 1) + 35); 
+                areaLabel = `${areaValue} sq.ft`;
+                titleName = `Plot ${index + 1} - Prime Land`;
+                photoUrl = landImages[index % landImages.length];
+            } else { // House
+                // Price: 30 Lakh to 1.3 Crore (3,000,000 to 13,000,000)
+                price = Math.floor(Math.random() * (13000000 - 3000000 + 1) + 3000000); 
+                // BHK: 2 to 4
+                areaValue = Math.floor(Math.random() * (4 - 2 + 1) + 2);
+                areaLabel = `${areaValue} BHK`;
+                titleName = `Modern Home ${index + 1} - ${areaValue} BHK`;
+                photoUrl = houseImages[index % houseImages.length];
+            }
+
+            return {
+                id: type.toLowerCase() + index,
+                type: type,
+                title: titleName,
+                photo: photoUrl,
+                price: price,
+                location: city,
+                gmap: `https://maps.google.com/?q=${city}`,
+                area: areaLabel,
+                ownerName: owner,
+                ownerContact: '9' + Math.floor(Math.random() * 9000000000 + 1000000000),
+                description: `A verified ${type.toLowerCase()} located in the prime area of ${city}. Excellent investment opportunity. This property boasts modern features and easy access to key city amenities.`,
+                verified: true
+            };
+        }
+       
+        const landListings = Array.from({length: 20}, (_, i) => generateRandomProperty('Land', i));
+        const houseListings = Array.from({length: 20}, (_, i) => generateRandomProperty('House', i));
+        let allListings = [...landListings, ...houseListings];
+        let currentListings = [...allListings];
+
+       
+        // --- Navigation Functions ---
+        function showPage(pageNumber) {
+            document.querySelectorAll('.page').forEach(page => {
+                page.style.display = 'none';
+            });
+            const targetPage = document.getElementById('page-' + pageNumber);
+            if (targetPage) {
+                targetPage.style.display = 'block';
+                window.scrollTo(0, 0);
+            }
+        }
+       
+        // --- Page 2: Property Listings Logic ---
+        function formatPrice(price) {
+            // Format price as Indian Rupees (Lakhs and Crores)
+            if (price >= 10000000) { // Crore
+                return `₹${(price / 10000000).toFixed(2)} Crore`;
+            } else if (price >= 100000) { // Lakh
+                return `₹${(price / 100000).toFixed(2)} Lakh`;
+            }
+            return new Intl.NumberFormat('en-IN', { style: 'currency', currency: 'INR', maximumFractionDigits: 0 }).format(price);
+        }
+
+        function renderProperties(listings) {
+            const listContainer = document.getElementById('property-list');
+            listContainer.innerHTML = listings.map(p => `
+                <div class="property-card" onclick="showDetails('${p.id}')">
+                    <img src="${p.photo}" alt="${p.title}" onerror="this.onerror=null; this.src='https://placehold.co/400x200/444444/FFFFFF?text=No+Image';">
+                    <div class="property-info">
+                        <h4>${p.title}</h4>
+                        <p><strong>Type:</strong> ${p.type}</p>
+                        <p><strong>${p.type === 'Land' ? 'Area' : 'BHK'}:</strong> ${p.type === 'Land' ? p.area : p.area.split(' ')[0]}</p>
+                        <p><strong>Location:</strong> ${p.location}</p>
+                        <p class="price">Price: ${formatPrice(p.price)}</p>
+                    </div>
+                </div>
+            `).join('');
+        }
+       
+        function filterProperties(type) {
+            if (type === 'All') {
+                currentListings = allListings;
+            } else if (type === 'House') {
+                currentListings = houseListings;
+            } else if (type === 'Land') {
+                currentListings = landListings;
+            }
+            renderProperties(currentListings);
+        }
+
+        function sortProperties(order) {
+            currentListings.sort((a, b) => {
+                return order === 'lowToHigh' ? a.price - b.price : b.price - a.price;
+            });
+            renderProperties(currentListings);
+        }
+       
+        // --- Page 3: Property Details Logic (IMPROVED) ---
+        function showDetails(propertyId) {
+            const property = allListings.find(p => p.id === propertyId);
+            if (!property) return;
+           
+            const detailsView = document.getElementById('property-details-view');
+           
+            const areaLabel = property.type === 'Land' ? 'Area' : 'BHK';
+
+            detailsView.innerHTML = `
+                <h2 style="font-size: 2.2em; color: var(--color-blue-dark); text-align: center; margin-bottom: 30px; padding-bottom: 10px; border-bottom: 3px double var(--color-gold);">
+                    ${property.title}
+                </h2>
+                <div class="details-content">
+                    
+                    <!-- LEFT SIDE: Photo and Map Link -->
+                    <div class="details-photo">
+                        <img src="${property.photo}" alt="${property.title}" onerror="this.onerror=null; this.src='https://placehold.co/400x350/444444/FFFFFF?text=Property+Photo';">
+                        <p class="map-link">
+                            <a href="${property.gmap}" target="_blank" style="color: var(--color-blue-light); font-weight: bold; text-decoration: none;">
+                                <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:inline-block; vertical-align:middle; margin-right:5px;"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path><circle cx="12" cy="10" r="3"></circle></svg>
+                                View Location on Map
+                            </a>
+                        </p>
+                    </div>
+
+                    <!-- RIGHT SIDE: Information Boxes -->
+                    <div class="details-text">
+                        
+                        <!-- Property Information Box -->
+                        <div class="info-box">
+                            <h3>Property Information</h3>
+                            <p><strong>Type:</strong> ${property.type}</p>
+                            <p><strong>Location:</strong> ${property.location}</p>
+                            <p><strong>${areaLabel}:</strong> ${property.type === 'Land' ? property.area : property.area.split(' ')[0]}</p>
+                            <p style="margin-top: 15px;"><strong>Description:</strong> ${property.description}</p>
+                        </div>
+                        
+                        <!-- Seller Details Box -->
+                        <div class="owner-box">
+                            <h3>Seller Details (Verified)</h3>
+                            <p><strong>Name:</strong> ${property.ownerName}</p>
+                            <p><strong>Contact:</strong> <a href="tel:${property.ownerContact}" style="color: var(--color-blue-dark); text-decoration: none;">${property.ownerContact}</a></p>
+                            <p><strong>Email:</strong> <a href="mailto:${property.ownerName.toLowerCase().replace(' ', '.')}@verifiedseller.com" style="color: var(--color-blue-dark); text-decoration: none;">${property.ownerName.toLowerCase().replace(' ', '.')}@verifiedseller.com</a></p>
+                        </div>
+                        
+                        <!-- Price Box -->
+                        <div class="price-display">
+                            Final Price: ${formatPrice(property.price)}
+                        </div>
+                        
+                    </div>
+                </div>
+            `;
+           
+            showPage(3);
+        }
+       
+       
+        // --- Initial Load ---
+        document.addEventListener('DOMContentLoaded', () => {
+            renderProperties(allListings);
+            // Start the flow on Page 2 (Property Listings)
+            showPage(2);
+        });
+    </script>
+
+</body>
+</html>

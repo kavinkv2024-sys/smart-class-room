@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Dual Login Page</title>
+  <style>
+    body {
+      margin: 0;
+      height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      background: url('https://wallpapers.com/images/hd/empty-classroom-bathed-with-sunlight-2l0ejvqywastk6yp.jpg') center/cover no-repeat;
+      font-family: Arial, sans-serif;
+    }
+    .container {
+      background: rgba(255, 255, 255, 0.38);
+      padding: 30px;
+      border-radius: 10px;
+      box-shadow: 0 5px 20px rgba(0,0,0,0.3);
+      width: 340px;
+      text-align: center;
+    }
+    .container h2 { margin-bottom: 15px; }
+    .btn-choice {
+      width: 48%;
+      padding: 10px;
+      margin: 5px 1%;
+      background: #000000ff;
+      color: white;
+      border: none;
+      border-radius: 5px;
+      cursor: pointer;
+      font-weight: bold;
+    }
+    .btn-choice:hover { background: #1864c4; }
+    .login-form { display: none; margin-top: 20px; }
+    .login-form input {
+      width: 100%;
+      padding: 10px;
+      margin: 8px 0;
+      border: 1px solid #ccc;
+      border-radius: 5px;
+    }
+    .login-form button {
+      width: 100%;
+      padding: 10px;
+      margin-top: 10px;
+      background: #b92323ff;
+      color: white;
+      border: none;
+      border-radius: 5px;
+      cursor: pointer;
+      font-weight: bold;
+    }
+    .login-form button:hover { background: #1e7e34; }
+    .error { color: red; font-size: 14px; margin-top: 10px; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h2>Select Login Type</h2>
+    <button class="btn-choice" onclick="showForm('Admin')">Admin</button>
+    <button class="btn-choice" onclick="showForm('teacher')">Teacher</button>
+
+    <!-- Admin Login Form -->
+    <div id="AdminForm" class="login-form">
+      <h3>Admin Login</h3>
+      <input type="text" id="AdminId" placeholder="Admin ID">
+      <input type="password" id="AdminPass" placeholder="Password">
+      <button onclick="AdminLogin()">Login</button>
+      <div id="AdminError" class="error"></div>
+    </div>
+
+    <!-- Teacher Login Form -->
+    <div id="teacherForm" class="login-form">
+      <h3>Teacher Login</h3>
+      <input type="text" id="teacherId" placeholder="Teacher ID">
+      <input type="password" id="teacherPass" placeholder="Password">
+      <button onclick="teacherLogin()">Login</button>
+      <div id="teacherError" class="error"></div>
+    </div>
+  </div>
+
+  <script>
+    function showForm(type) {
+      document.getElementById("AdminForm").style.display = (type === "Admin") ? "block" : "none";
+      document.getElementById("teacherForm").style.display = (type === "teacher") ? "block" : "none";
+    }
+
+    // ✅ Admin Credentials
+    const AdminCreds = { "Admin1": "pass123", "Admin2": "abc123" };
+    // ✅ Teacher Credentials
+    const teacherCreds = { "teacher1": "teach123", "teacher2": "xyz789" };
+
+    function AdminLogin() {
+      const id = document.getElementById("AdminId").value.trim();
+      const pass = document.getElementById("AdminPass").value.trim();
+      const error = document.getElementById("AdminError");
+
+      if (AdminCreds[id] && AdminCreds[id] === pass) {
+        window.location.href = "Admin_dashboard.html";
+      } else {
+        error.textContent = "Invalid Admin ID or Password!";
+      }
+    }
+
+    function teacherLogin() {
+      const id = document.getElementById("teacherId").value.trim();
+      const pass = document.getElementById("teacherPass").value.trim();
+      const error = document.getElementById("teacherError");
+
+      if (teacherCreds[id] && teacherCreds[id] === pass) {
+        window.location.href = "teacher_dashboard.html";
+      } else {
+        error.textContent = "Invalid Teacher ID or Password!";
+      }
+    }
+  </script>
+</body>
+</html>

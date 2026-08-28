@@ -1,0 +1,334 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>IDLE BUILD Admin</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        /* ==========================================================
+           1. Global Styles for Times New Roman and Bold (MANDATORY)
+           ========================================================== */
+        * {
+            font-family: 'Times New Roman', Times, serif !important;
+            font-weight: 700 !important; /* Bold */
+        }
+        
+        /* ==========================================================
+           2. Custom Colors & Animations
+           ========================================================== */
+        
+        /* Custom Gold Text and Shadow (MODIFIED FOR MORE SPARKLE GLOW) */
+        .gold-text {
+            color: #FFD700;
+            /* Intensified Sparkling Glow Effect */
+            text-shadow: 
+                0 0 10px rgba(255, 215, 0, 0.8), /* Stronger inner glow */
+                0 0 20px rgba(255, 215, 0, 0.5), /* Wider outer glow */
+                0 0 30px rgba(255, 215, 0, 0.3); /* Softest outermost glow */
+        }
+        
+        /* Custom Green Text and Shadow for REGISTRATION (NEW) */
+        .green-glow-text {
+            color: #A3E635; /* Lime 400 - Vibrant Green */
+            text-shadow: 0 0 5px rgba(163, 230, 53, 0.8); /* Small Green Glow */
+        }
+
+        /* Custom Colors for Boxes */
+        .pink-bg { background-color: #EC4899; } /* Pink */
+        .redbrown-bg { background-color: #8B0000; } /* Reddish Brown */
+        .darkblue-bg { background-color: #1E3A8A; } /* Medium Dark Blue */
+
+        /* Animation: Initial Card (Coming from down to up) */
+        @keyframes slideUp {
+            from { transform: translateY(100vh); opacity: 0; }
+            to { transform: translateY(0); opacity: 1; }
+        }
+        .card-entrance {
+            animation: slideUp 1.2s ease-out forwards;
+        }
+
+        /* Animation: Form Card (Golden Curtains Opening - Simplified for web) */
+        @keyframes curtainOpen {
+            0% { transform: scaleY(0.1); opacity: 0; }
+            100% { transform: scaleY(1); opacity: 1; }
+        }
+        .curtain-open {
+            transform-origin: top;
+            animation: curtainOpen 1.2s cubic-bezier(0.25, 0.46, 0.45, 0.94) forwards;
+        }
+
+        /* Background Styling: Set image with dark overlay for readability */
+        body {
+            /* Image URL with a linear gradient dark overlay (rgba(0,0,0,0.6)) for contrast */
+            background: 
+                linear-gradient(rgba(0, 0, 0, 0.6), rgba(0, 0, 0, 0.6)), 
+                url('https://www.shutterstock.com/image-photo/robot-hand-making-contact-human-600nw-1864463521.jpg');
+            background-size: cover;
+            background-position: center;
+            background-attachment: fixed;
+            color: white;
+            min-height: 100vh;
+        }
+
+    </style>
+</head>
+<body class="flex flex-col items-center pt-8 md:pt-16 px-4">
+
+    <div class="mb-8 w-full">
+        
+        <h1 class="text-6xl md:text-8xl gold-text text-center tracking-wider">
+            IDLE BUILD
+        </h1>
+    </div>
+
+    <div id="dashboard-container" class="w-full max-w-lg mx-auto flex flex-col items-center">
+        <div id="content-card" class="w-full relative min-h-[450px]">
+            
+            <div id="registration-view" class="card-entrance absolute inset-0 w-full p-8 rounded-2xl pink-bg border-4 border-white shadow-2xl flex flex-col items-center justify-center space-y-8">
+                <h2 class="text-5xl green-glow-text underline mb-6">
+                    REGISTRATION
+                </h2>
+                
+                <div class="flex flex-col space-y-6 w-full max-w-xs pt-4">
+                    <button onclick="showView('buyer')" class="darkblue-bg text-white py-4 rounded-xl border border-white hover:bg-blue-700 transition duration-300 shadow-lg text-lg">
+                        1. BUYER
+                    </button>
+                    
+                    <button onclick="showView('seller')" class="darkblue-bg text-white py-4 rounded-xl border border-white hover:bg-blue-700 transition duration-300 shadow-lg text-lg">
+                        2. SELLER
+                    </button>
+                </div>
+            </div>
+
+            <div id="buyer-view" class="curtain-open absolute inset-0 w-full p-8 rounded-2xl redbrown-bg border-4 border-white shadow-2xl hidden">
+                <h2 class="text-3xl text-yellow-400 text-center mb-6">
+                    REGISTER AS BUYER
+                </h2>
+                
+                <form id="buyer-form" onsubmit="handleSubmit(event, 'Buyer')" class="space-y-4 text-white">
+                    
+                    <div class="flex flex-col sm:flex-row items-start sm:items-center space-y-1 sm:space-y-0 sm:space-x-2">
+                        <label class="w-full sm:w-32 flex-shrink-0">1. Name:</label>
+                        <input name="name" type="text" required class="w-full flex-grow p-2 text-black rounded border border-white font-normal">
+                    </div>
+                    
+                    <div class="flex flex-col sm:flex-row items-start sm:items-center space-y-1 sm:space-y-0 sm:space-x-2">
+                        <label class="w-full sm:w-32 flex-shrink-0">2. Age:</label>
+                        <input name="age" type="number" required class="w-full flex-grow p-2 text-black rounded border border-white font-normal">
+                    </div>
+
+                    <div class="flex flex-col sm:flex-row items-start sm:items-center space-y-1 sm:space-y-0 sm:space-x-2">
+                        <label class="w-full sm:w-32 flex-shrink-0">3. Place:</label>
+                        <input name="place" type="text" required class="w-full flex-grow p-2 text-black rounded border border-white font-normal">
+                    </div>
+
+                    <div class="flex flex-col sm:flex-row items-start sm:items-center space-y-1 sm:space-y-0 sm:space-x-2">
+                        <label class="w-full sm:w-32 flex-shrink-0">4. Contact number:</label>
+                        <input name="contact" type="tel" required class="w-full flex-grow p-2 text-black rounded border border-white font-normal">
+                    </div>
+                    
+                    <div class="flex flex-col sm:flex-row items-start sm:items-center space-y-1 sm:space-y-0 sm:space-x-2">
+                        <label class="w-full sm:w-32 flex-shrink-0">5. Email:</label>
+                        <input name="email" type="email" required class="w-full flex-grow p-2 text-black rounded border border-white font-normal">
+                    </div>
+                    
+                    <div class="flex flex-col sm:flex-row items-start sm:items-center space-y-1 sm:space-y-0 sm:space-x-2">
+                        <label class="w-full sm:w-32 flex-shrink-0">6. Enter Captcha:</label>
+                        <div id="buyer-captcha-box" class="flex-shrink-0 bg-white text-black p-2 rounded mr-4 min-w-[100px] text-center font-normal"></div>
+                        <input name="captcha" type="text" id="buyer-captcha-input" required class="w-full flex-grow p-2 text-black rounded border border-white font-normal" placeholder="Enter the code">
+                    </div>
+                    
+                    </form>
+            </div>
+
+            <div id="seller-view" class="curtain-open absolute inset-0 w-full p-8 rounded-2xl redbrown-bg border-4 border-white shadow-2xl hidden">
+                <h2 class="text-3xl text-yellow-400 text-center mb-6">
+                    REGISTER AS SELLER
+                </h2>
+
+                <form id="seller-form" onsubmit="handleSubmit(event, 'Seller')" class="space-y-4 text-white">
+                    
+                    <div class="flex flex-col sm:flex-row items-start sm:items-center space-y-1 sm:space-y-0 sm:space-x-2">
+                        <label class="w-full sm:w-32 flex-shrink-0">1. Name:</label>
+                        <input name="name" type="text" required class="w-full flex-grow p-2 text-black rounded border border-white font-normal">
+                    </div>
+                    
+                    <div class="flex flex-col sm:flex-row items-start sm:items-center space-y-1 sm:space-y-0 sm:space-x-2">
+                        <label class="w-full sm:w-32 flex-shrink-0">2. Age:</label>
+                        <input name="age" type="number" required class="w-full flex-grow p-2 text-black rounded border border-white font-normal">
+                    </div>
+
+                    <div class="flex flex-col sm:flex-row items-start sm:items-center space-y-1 sm:space-y-0 sm:space-x-2">
+                        <label class="w-full sm:w-32 flex-shrink-0">3. Place:</label>
+                        <input name="place" type="text" required class="w-full flex-grow p-2 text-black rounded border border-white font-normal">
+                    </div>
+
+                    <div class="flex flex-col sm:flex-row items-start sm:items-center space-y-1 sm:space-y-0 sm:space-x-2">
+                        <label class="w-full sm:w-32 flex-shrink-0">4. Contact number:</label>
+                        <input name="contact" type="tel" required class="w-full flex-grow p-2 text-black rounded border border-white font-normal">
+                    </div>
+                    
+                    <div class="flex flex-col sm:flex-row items-start sm:items-center space-y-1 sm:space-y-0 sm:space-x-2">
+                        <label class="w-full sm:w-32 flex-shrink-0">5. Email:</label>
+                        <input name="email" type="email" required class="w-full flex-grow p-2 text-black rounded border border-white font-normal">
+                    </div>
+                    
+                    <div class="flex flex-col sm:flex-row items-start sm:items-center space-y-1 sm:space-y-0 sm:space-x-2">
+                        <label class="w-full sm:w-32 flex-shrink-0">6. Enter Captcha:</label>
+                        <div id="seller-captcha-box" class="flex-shrink-0 bg-white text-black p-2 rounded mr-4 min-w-[100px] text-center font-normal"></div>
+                        <input name="captcha" type="text" id="seller-captcha-input" required class="w-full flex-grow p-2 text-black rounded border border-white font-normal" placeholder="Enter the code">
+                    </div>
+                    
+                    </form>
+            </div>
+        </div>
+
+        <div id="action-buttons" class="mt-8 flex justify-between w-full max-w-lg hidden" data-current-role="">
+            <button onclick="showView('registration')" class="text-white py-2 px-6 rounded-xl border border-white hover:bg-gray-800 transition duration-300">
+                BACK
+            </button>
+            
+            <button id="submit-button" onclick="externalSubmit()" class="bg-yellow-500 text-white py-2 px-6 rounded-xl border border-white hover:bg-yellow-600 transition duration-300 shadow-lg">
+                SUBMIT
+            </button>
+        </div>
+        
+        <div id="message-box" class="fixed top-0 left-0 w-full h-full bg-black bg-opacity-70 flex items-center justify-center z-50 hidden" onclick="document.getElementById('message-box').classList.add('hidden')">
+            <div class="bg-gray-900 p-8 rounded-xl shadow-2xl max-w-sm w-full text-center border border-yellow-400" onclick="event.stopPropagation()">
+                <h3 id="message-title" class="text-xl gold-text mb-4"></h3>
+                <p id="message-content" class="text-white mb-6"></p>
+                <button onclick="document.getElementById('message-box').classList.add('hidden')" class="bg-yellow-500 text-white py-2 px-6 rounded-xl hover:bg-yellow-600 transition duration-300">
+                    Close
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let currentCaptcha = {};
+
+        /**
+         * Custom function to display messages instead of using alert().
+         * @param {string} title - The title of the message.
+         * @param {string} content - The content of the message.
+         */
+        function showMessage(title, content) {
+            document.getElementById('message-title').textContent = title;
+            document.getElementById('message-content').textContent = content;
+            document.getElementById('message-box').classList.remove('hidden');
+        }
+
+        /**
+         * Generates a random alphanumeric string for Captcha.
+         * @returns {string} The generated Captcha string.
+         */
+        function generateCaptcha() {
+            const chars = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789';
+            let captcha = '';
+            for (let i = 0; i < 6; i++) {
+                captcha += chars.charAt(Math.floor(Math.random() * chars.length));
+            }
+            return captcha;
+        }
+
+        /**
+         * Updates the Captcha box for the given view ('buyer' or 'seller').
+         * @param {string} view - The view name.
+         */
+        function refreshCaptcha(view) {
+            const newCaptcha = generateCaptcha();
+            currentCaptcha[view] = newCaptcha;
+            document.getElementById(`${view}-captcha-box`).textContent = newCaptcha;
+        }
+
+        /**
+         * Handles view switching (Registration, Buyer, Seller).
+         * @param {string} view - The view to show ('registration', 'buyer', 'seller').
+         */
+        function showView(view) {
+            const views = {
+                'registration': document.getElementById('registration-view'),
+                'buyer': document.getElementById('buyer-view'),
+                'seller': document.getElementById('seller-view')
+            };
+            const actionButtons = document.getElementById('action-buttons');
+
+            // Hide all views first, remove curtain animation class for smooth transition later
+            Object.values(views).forEach(v => {
+                v.classList.add('hidden');
+                v.classList.remove('curtain-open');
+            });
+
+            // Show the requested view
+            const targetView = views[view];
+            if (targetView) {
+                targetView.classList.remove('hidden');
+
+                if (view === 'registration') {
+                    actionButtons.classList.add('hidden');
+                    actionButtons.removeAttribute('data-current-role'); // Clear active role
+                } else {
+                    // Start curtain animation for form views
+                    requestAnimationFrame(() => {
+                        targetView.classList.add('curtain-open');
+                    });
+                    
+                    // Set current role, refresh Captcha, and show buttons
+                    actionButtons.setAttribute('data-current-role', view);
+                    refreshCaptcha(view);
+                    actionButtons.classList.remove('hidden');
+                }
+            }
+        }
+        
+        /**
+         * Triggers the submit event on the currently active form.
+         */
+        function externalSubmit() {
+            const currentRole = document.getElementById('action-buttons').getAttribute('data-current-role');
+            if (currentRole) {
+                // Manually trigger the submit event on the hidden form element
+                document.getElementById(`${currentRole}-form`).dispatchEvent(new Event('submit', { cancelable: true }));
+            }
+        }
+
+        /**
+         * Handles form submission and Captcha validation.
+         * Note: This function is called by the form's native onsubmit, which we trigger externally.
+         * @param {Event} event - The form submission event.
+         * @param {string} role - The role submitting the form ('Buyer' or 'Seller').
+         */
+        function handleSubmit(event, role) {
+            event.preventDefault();
+            
+            const view = role.toLowerCase();
+            const captchaInput = document.getElementById(`${view}-captcha-input`).value.trim();
+            const expectedCaptcha = currentCaptcha[view];
+
+            if (captchaInput === expectedCaptcha) {
+                showMessage('Success!', `${role} registration complete. Thank you for joining IDLE BUILD.`);
+                
+                // Clear form inputs and refresh captcha
+                event.target.reset();
+                refreshCaptcha(view);
+                
+                // Optional: Go back to the registration view after success
+                // showView('registration');
+            } else {
+                showMessage('Captcha Error', 'The Captcha entered is incorrect. Please try again.');
+                refreshCaptcha(view);
+                document.getElementById(`${view}-captcha-input`).value = '';
+            }
+        }
+
+        // Initialize the view on page load
+        window.onload = () => {
+            showView('registration');
+            // Initial captchas set up
+            refreshCaptcha('buyer');
+            refreshCaptcha('seller');
+        };
+    </script>
+</body>
+</html>

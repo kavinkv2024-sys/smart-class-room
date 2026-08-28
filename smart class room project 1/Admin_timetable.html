@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Smart Classroom & Timetable Scheduler</title>
+<style>
+:root{--bg:#0f1724;--card:#0b1220;--accent:#3b82f6;--success:#10b981;--danger:#ef4444;}
+*{box-sizing:border-box;font-family:Arial, sans-serif;}
+body{margin:0;background:var(--bg);color:#fff;display:flex;justify-content:center;padding:20px;}
+.card{background:var(--card);padding:20px;border-radius:12px;width:450px;margin-top:40px;}
+h2,h3{text-align:center;margin:0 0 10px;}
+input,select,button{width:100%;padding:8px;margin:6px 0;border-radius:6px;border:none;}
+button{background:var(--accent);color:#fff;cursor:pointer;}
+button:disabled{opacity:0.5;cursor:not-allowed;}
+.msg{text-align:center;font-size:14px;color:#aaa;}
+.hidden{display:none;}
+#dashboardDiv{max-width:1200px;width:100%;padding:20px;}
+.grid{display:flex;flex-wrap:wrap;gap:10px;}
+#mainContent{margin-top:20px;background:rgba(255,255,255,0.05);padding:16px;border-radius:8px;overflow-x:auto;}
+table{width:100%;border-collapse:collapse;margin-top:10px;}
+th,td{border:1px solid var(--accent);padding:6px;text-align:center;}
+</style>
+</head>
+<body>
+
+<!-- Login -->
+<div id="loginDiv" class="card">
+<h2>Login</h2>
+<label>User Role</label>
+<select id="role">
+  <option value="admin">Admin</option>
+</select>
+<label>Username</label>
+<input type="text" id="username" placeholder="Enter username">
+<label>Password</label>
+<input type="password" id="password" placeholder="Enter password">
+<button onclick="login()">Login</button>
+<div class="msg"></div>
+</div>
+
+<!-- Dashboard -->
+<div id="dashboardDiv" class="hidden">
+<h2>Smart Classroom & Timetable Scheduler</h2>
+<div id="roleInfo" class="msg"></div>
+<div class="grid">
+  <button id="manageEntities">Manage Entities (Admin only)</button>
+  <button id="generateTimetable">Generate Timetable</button>
+  <button id="reviewTimetable">Review/Approval</button>
+  <button id="logoutBtn">Logout</button>
+</div>
+<div id="mainContent">Select an action above.</div>
+</div>
+
+<script>
+let userRole='';
+const loginDiv=document.getElementById('loginDiv');
+const dashboardDiv=document.getElementById('dashboardDiv');
+const roleInfo=document.getElementById('roleInfo');
+const mainContent=document.getElementById('mainContent');
+
+// Entity data
+let entities={
+  classrooms:[],batches:[],departments:[],shifts:[],subjects:[],faculties:[],specialClasses:[],maxClassesPerDay:5,classesPerSubject:{},facultyLeaves:{}
+};
+
+let generatedTimetables=[]; // Multiple timetable options
+
+// LOGIN
+function login(){
+  const role=document.getElementById('role').value;
+  const user=document.getElementById('username').value.trim();
+  const pass=document.getElementById('password').value.trim();
+  if(role==='admin'&&user==='admin'&&pass==='123') userRole='admin';
+  else{alert('Invalid credentials'); return;}
+  loginDiv.classList.add('hidden');
+  dashboardDiv.classList.remove('hidden');
+  roleInfo.textContent='Logged in as '+userRole.toUpperCase();
+  document.getElementById('manageEntities').disabled=userRole!=='admin';
+}
+
+// LOGOUT
+document.getElementById('logoutBtn').addEventListener('click',()=>{
+  loginDiv.classList.remove('hidden');
+  dashboardDiv.classList.add('hidden');
+  document.getElementById('username').value='';
+  document.getElementById('password').value='';
+});
+
+// MANAGE ENTITIES
+document.getElementById('manageEntities').addEventListener('click',()=>{
+  if(userRole!=='admin'){alert('Access denied'); return;}
+  mainContent.innerHTML=`
+  <h3>Manage Entities</h3>
+  <label>Departments (comma separated)</label><input id='departments'>
+  <label>Shifts (comma separated)</label><input id='shifts'>
+  <label>Classrooms (comma separated)</label><input id='classrooms'>
+  <label>Batches (comma separated)</label><input id='batches'>
+  <label>Subjects (comma separated)</label><input id='subjects'>
+  <label>Classes per Subject (comma)</label><input id='classesPerSubject'>
+  <label>Faculties (comma separated)</label><input id='faculties'>
+  <label>Faculty Leaves (comma, e.g., DrA-2,DrB-1)</label><input id='facultyLeaves'>
+  <label>Special Classes (Day-Time-Subject-Batch, comma)</label><input id='specialClasses'>
+  <label>Max Classes/Day</label><input id='maxClassesPerDay'>
+  <button onclick='saveEntities()'>Save Entities</button>`;
+});
+
+function saveEntities(){
+  entities.departments=document.getElementById('departments').value.split(',').map(e=>e.trim());
+  entities.shifts=document.getElementById('shifts').value.split(',').map(e=>e.trim());
+  entities.classrooms=document.getElementById('classrooms').value.split(',').map(e=>e.trim());
+  entities.batches=document.getElementById('batches').value.split(',').map(e=>e.trim());
+  entities.subjects=document.getElementById('subjects').value.split(',').map(e=>e.trim());
+  let counts=document.getElementById('classesPerSubject').value.split(',').map(e=>parseInt(e.trim()));
+  entities.classesPerSubject={};
+  entities.subjects.forEach((sub,i)=>entities.classesPerSubject[sub]=counts[i]||1);
+  entities.faculties=document.getElementById('faculties').value.split(',').map(e=>e.trim());
+  
+  entities.facultyLeaves={};
+  let leavesInput=document.getElementById('facultyLeaves').value.split(',');
+  leavesInput.forEach(e=>{
+    let [fac,leaves]=e.split('-');
+    if(fac) entities.facultyLeaves[fac.trim()]=parseInt(leaves)||0;
+  });
+  
+  entities.specialClasses=document.getElementById('specialClasses').value.split(',').map(e=>e.trim());
+  entities.maxClassesPerDay=parseInt(document.getElementById('maxClassesPerDay').value)||5;
+  alert('Entities saved successfully!');
+}
+
+// GENERATE TIMETABLE
+document.getElementById('generateTimetable').addEventListener('click',()=>{
+  if(userRole!=='admin'){alert('Only Admin can generate timetable'); return;}
+  generateTimetable();
+});
+
+function generateTimetable(){
+  let timetable=[];
+  let days=['Mon','Tue','Wed','Thu','Fri'];
+  
+  // Place special classes first
+  entities.specialClasses.forEach(sc=>{
+    let [day,time,subject,batch]=sc.split('-');
+    let faculty=entities.faculties[Math.floor(Math.random()*entities.faculties.length)];
+    timetable.push({day,time,subject,batch,faculty});
+  });
+
+  // Fill remaining slots for each batch, shift, department
+  entities.departments.forEach(dep=>{
+    entities.shifts.forEach(shift=>{
+      entities.batches.forEach(batch=>{
+        days.forEach(day=>{
+          for(let i=0;i<entities.maxClassesPerDay;i++){
+            let time=`${9+i}AM`;
+            if(timetable.some(t=>t.day===day && t.time===time && t.batch===batch)) continue;
+            let subject=entities.subjects[i%entities.subjects.length];
+            let faculty=entities.faculties[i%entities.faculties.length];
+            // Check faculty leaves
+            let leaves=entities.facultyLeaves[faculty]||0;
+            if(leaves>0){entities.facultyLeaves[faculty]--; faculty=entities.faculties[(i+1)%entities.faculties.length];}
+            timetable.push({day,time,subject,batch,faculty,department:dep,shift:shift});
+          }
+        });
+      });
+    });
+  });
+
+  generatedTimetables=[timetable]; // Store options
+  displayTimetable(timetable);
+}
+
+// DISPLAY TIMETABLE
+function displayTimetable(tt){
+  let html=`<h3>Optimized Timetable</h3><table>
+  <tr><th>Department</th><th>Shift</th><th>Day</th><th>Time</th><th>Subject</th><th>Batch</th><th>Faculty</th></tr>`;
+  tt.forEach(t=>{
+    html+=`<tr><td>${t.department||'-'}</td><td>${t.shift||'-'}</td><td>${t.day}</td><td>${t.time}</td><td>${t.subject}</td><td>${t.batch}</td><td>${t.faculty}</td></tr>`;
+  });
+  html+='</table>';
+  mainContent.innerHTML=html;
+}
+
+// REVIEW / APPROVAL
+document.getElementById('reviewTimetable').addEventListener('click',()=>{
+  let html='<h3>Review & Approval</h3>';
+  if(userRole==='admin'){
+    html+='<p>Admin can approve and modify timetable.</p>';
+  } else {
+    html+='<p>teacher can view timetable only.</p>';
+  }
+  if(generatedTimetables.length>0){
+    html+='<button onclick="displayTimetable(generatedTimetables[0])">View Timetable</button>';
+  } else {
+    html+='<p>No timetable generated yet.</p>';
+  }
+  mainContent.innerHTML=html;
+});
+</script>
+</body>
+</html>

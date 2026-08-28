@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Dual Login Page</title>
+  <style>
+    body {
+      margin: 0;
+      height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      background: url('https://share.google/yVtN1jwpAqyBqoRV8') center/cover no-repeat;
+      font-family: Arial, sans-serif;
+    }
+    .container {
+      background: rgba(255, 255, 255, 0.95);
+      padding: 30px;
+      border-radius: 10px;
+      box-shadow: 0 5px 20px rgba(0,0,0,0.3);
+      width: 340px;
+      text-align: center;
+    }
+    .container h2 { margin-bottom: 15px; }
+    .btn-choice {
+      width: 48%;
+      padding: 10px;
+      margin: 5px 1%;
+      background: #2b8cf0;
+      color: white;
+      border: none;
+      border-radius: 5px;
+      cursor: pointer;
+      font-weight: bold;
+    }
+    .btn-choice:hover { background: #1864c4; }
+    .login-form { display: none; margin-top: 20px; }
+    .login-form input {
+      width: 100%;
+      padding: 10px;
+      margin: 8px 0;
+      border: 1px solid #ccc;
+      border-radius: 5px;
+    }
+    .login-form button {
+      width: 100%;
+      padding: 10px;
+      margin-top: 10px;
+      background: #28a745;
+      color: white;
+      border: none;
+      border-radius: 5px;
+      cursor: pointer;
+      font-weight: bold;
+    }
+    .login-form button:hover { background: #1e7e34; }
+    .error { color: red; font-size: 14px; margin-top: 10px; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h2>Select Login Type</h2>
+    <button class="btn-choice" onclick="showForm('student')">Student</button>
+    <button class="btn-choice" onclick="showForm('teacher')">Teacher</button>
+
+    <!-- Student Login Form -->
+    <div id="studentForm" class="login-form">
+      <h3>Student Login</h3>
+      <input type="text" id="studentId" placeholder="Student ID">
+      <input type="password" id="studentPass" placeholder="Password">
+      <button onclick="studentLogin()">Login</button>
+      <div id="studentError" class="error"></div>
+    </div>
+
+    <!-- Teacher Login Form -->
+    <div id="teacherForm" class="login-form">
+      <h3>Teacher Login</h3>
+      <input type="text" id="teacherId" placeholder="Teacher ID">
+      <input type="password" id="teacherPass" placeholder="Password">
+      <button onclick="teacherLogin()">Login</button>
+      <div id="teacherError" class="error"></div>
+    </div>
+  </div>
+
+  <script>
+    function showForm(type) {
+      document.getElementById("studentForm").style.display = (type === "student") ? "block" : "none";
+      document.getElementById("teacherForm").style.display = (type === "teacher") ? "block" : "none";
+    }
+
+    // ✅ Student Credentials
+    const studentCreds = { "student1": "pass123", "student2": "abc123" };
+    // ✅ Teacher Credentials
+    const teacherCreds = { "teacher1": "teach123", "teacher2": "xyz789" };
+
+    function studentLogin() {
+      const id = document.getElementById("studentId").value.trim();
+      const pass = document.getElementById("studentPass").value.trim();
+      const error = document.getElementById("studentError");
+
+      if (studentCreds[id] && studentCreds[id] === pass) {
+        window.location.href = "student_dashboard.html";
+      } else {
+        error.textContent = "Invalid Student ID or Password!";
+      }
+    }
+
+    function teacherLogin() {
+      const id = document.getElementById("teacherId").value.trim();
+      const pass = document.getElementById("teacherPass").value.trim();
+      const error = document.getElementById("teacherError");
+
+      if (teacherCreds[id] && teacherCreds[id] === pass) {
+        window.location.href = "teacher_dashboard.html";
+      } else {
+        error.textContent = "Invalid Teacher ID or Password!";
+      }
+    }
+  </script>
+</body>
+</html>
